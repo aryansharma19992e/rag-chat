@@ -1,0 +1,30 @@
+# Uploaded documents (local dev data, not project source)
+uploads-java/*
+!uploads-java/.gitkeep
+
+# Node / Next.js
+node_modules
+.next
+*.tsbuildinfo
+frontend/.env.local
+
+# Java / Maven
+target/
+*.class
+*.jar
+!.mvn/wrapper/maven-wrapper.jar
+
+# IDE / editor
+.vscode
+.idea
+*.iml
+
+# Claude Code runtime state
+.claude
+
+# Personal/local-only notes
+RESUME_NOTES.md
+
+# OS
+.DS_Store
+Thumbs.db
