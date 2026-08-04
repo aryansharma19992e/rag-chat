@@ -6,6 +6,10 @@ WORKDIR /app
 # full dependency re-download on every build.
 COPY mvnw pom.xml ./
 COPY .mvn .mvn
+# mvnw is authored on Windows, which doesn't track the executable bit, so
+# the copied file lands here non-executable and the build would fail with
+# "Permission denied".
+RUN chmod +x mvnw
 RUN ./mvnw -q dependency:go-offline
 
 COPY src src
