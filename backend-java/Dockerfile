@@ -1,0 +1,26 @@
+FROM eclipse-temurin:21-jdk
+
+WORKDIR /app
+
+# Maven deps in their own layer so a source-only change doesn't force a
+# full dependency re-download on every build.
+COPY mvnw pom.xml ./
+COPY .mvn .mvn
+RUN ./mvnw -q dependency:go-offline
+
+COPY src src
+RUN ./mvnw -q package -DskipTests
+
+# Playwright needs both the Chromium binary (for the URL-ingestion SPA
+# fallback) and its OS-level shared libraries (libnss3, libatk, etc.) -
+# install-deps handles the latter, install handles the former. This uses
+# the same dependency jars Maven already resolved via a classpath file,
+# since the packaged Spring Boot jar's nested BOOT-INF/lib layout isn't
+# directly usable with `java -cp`.
+RUN ./mvnw -q dependency:build-classpath -Dmdep.outputFile=/tmp/cp.txt && \
+    java -cp "target/classes:$(cat /tmp/cp.txt)" com.microsoft.playwright.CLI install-deps chromium && \
+    java -cp "target/classes:$(cat /tmp/cp.txt)" com.microsoft.playwright.CLI install chromium
+
+EXPOSE 8080
+
+CMD ["java", "-jar", "target/backend-0.0.1-SNAPSHOT.jar"]
