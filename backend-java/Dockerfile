@@ -25,6 +25,12 @@ RUN ./mvnw -q dependency:build-classpath -Dmdep.outputFile=/tmp/cp.txt && \
     java -cp "target/classes:$(cat /tmp/cp.txt)" com.microsoft.playwright.CLI install-deps chromium && \
     java -cp "target/classes:$(cat /tmp/cp.txt)" com.microsoft.playwright.CLI install chromium
 
+# Playwright.create() otherwise downloads *every* browser it supports on
+# first run - Firefox and WebKit included - even though only Chromium is
+# ever launched. Observed locally as a ~50s startup and several hundred MB
+# of downloads. Chromium is already installed above, so opt out.
+ENV PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
+
 EXPOSE 8080
 
 CMD ["java", "-jar", "target/backend-0.0.1-SNAPSHOT.jar"]
